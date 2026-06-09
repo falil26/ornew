@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ร้านทรงเอเหยดโด้ - ระบบสั่งอาหารสุดหรู</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Kanit', sans-serif; background-color: #0b0f19; color: #f3f4f6; }
+        .luxury-gradient { background: linear-gradient(135deg, #ff6b00 0%, #ff9e00 100%); }
+        .luxury-border { border-color: rgba(255, 107, 0, 0.3); }
+        .gold-glow { box-shadow: 0 4px 20px rgba(255, 107, 0, 0.15); }
+    </style>
+</head>
+<body class="p-4 md:p-8 max-w-md mx-auto">
+
+    <div class="text-center mb-8 bg-gray-900 p-6 rounded-2xl border luxury-border gold-glow">
+        <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-2 border-orange-500">
+            <img src="https://gemini.google.com/f66261ea-a9f8-4932-a17a-5bf897fc06a2" alt="โลโกร้าน" class="w-full h-full object-cover text-xs text-center pt-6" onerror="this.src='https://placehold.co/150x150/ff6b00/ffffff?text=ทรงเอเหยดโด้'">
+        </div>
+        <h1 class="text-3xl font-bold text-orange-500 tracking-wide">ทรงเอเหยดโด้</h1>
+        <p class="text-xs text-gray-400 mt-1">บริการอาหารและรถซิ่งระดับไฮเอนด์</p>
+    </div>
+
+    <div class="bg-gray-900 p-6 rounded-2xl border luxury-border mb-8">
+        <h2 class="text-xl font-semibold mb-4 text-orange-400 border-b border-orange-500/20 pb-2">ข้อมูลลูกค้า</h2>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">ชื่อลูกค้า *</label>
+                <input type="text" id="custName" class="w-full bg-gray-800 border border-gray-700 rounded-lg p-3 text-white focus:outline-none focus:border-orange-500" placeholder="ระบุชื่อของคุณ">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">เลือกโต๊ะ *</label>
+                <select id="tableNo" class="w-full bg-gray-800 border border-gray-700 rounded-lg p-3 text-white focus:outline-none focus:border-orange-500">
+                    <option value="">-- กรุณาเลือกโต๊ะ --</option>
+                    <optgroup label="โซน A">
+                        <option value="A1">A1</option><option value="A2">A2</option><option value="A3">A3</option><option value="A4">A4</option><option value="A5">A5</option>
+                    </optgroup>
+                    <optgroup label="โซน B">
+                        <option value="B1">B1</option><option value="B2">B2</option><option value="B3">B3</option><option value="B4">B4</option><option value="B5">B5</option>
+                    </optgroup>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-8">
+        <h2 class="text-xl font-semibold mb-4 text-orange-400">เมนูระดับพรีเมียม</h2>
+        <div class="space-y-4" id="menu-container"></div>
+    </div>
+
+    <div class="bg-gray-900 p-6 rounded-2xl border luxury-border mb-8 sticky bottom-4 shadow-2xl">
+        <div class="flex justify-between items-center mb-4">
+            <span class="text-lg">ยอดรวมทั้งหมด:</span>
+            <span class="text-2xl font-bold text-orange-500" id="totalPriceDisplay">0 บาท</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            <button onclick="submitOrder()" class="luxury-gradient text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:opacity-90 active:scale-95 transition w-full">
+                🚀 สั่งอาหาร
+            </button>
+            <button onclick="generatePDF()" id="pdfBtn" disabled class="bg-gray-800 text-gray-400 font-bold py-3 px-4 rounded-xl border border-gray-700 w-full cursor-not-allowed">
+                📄 ออกใบเสร็จ PDF
+            </button>
+        </div>
+    </div>
+
+    <div id="receipt-template" class="hidden p-8 bg-white text-black text-sm" style="width: 500px;">
+        <div class="text-center border-b-2 border-dashed border-gray-300 pb-4">
+            <h1 class="text-2xl font-bold">ใบเสร็จรับเงิน / ใบสั่งซื้อ</h1>
+            <p class="text-xl font-semibold mt-1">ร้าน ทรงเอเหยดโด้</p>
+            <p class="text-gray-500 text-xs mt-1">ระบบสั่งอาหารพรีเมียมอัตโนมัติ</p>
+        </div>
+        <div class="my-4 space-y-1">
+            <p><strong>ชื่อลูกค้า:</strong> <span id="pdfCustName"></span></p>
+            <p><strong>โต๊ะ:</strong> <span id="pdfTableNo"></span></p>
+            <p><strong>วันที่สั่ง:</strong> <span id="pdfDate"></span></p>
+        </div>
+        <table class="w-full text-left my-4 border-t border-b border-gray-200 py-2">
+            <thead>
+                <tr class="border-b border-gray-200">
+                    <th class="py-1">รายการ</th>
+                    <th class="text-center py-1">จำนวน</th>
+                    <th class="text-right py-1">ราคา</th>
+                </tr>
+            </thead>
+            <tbody id="receipt-items"></tbody>
+        </table>
+        <div class="text-right text-lg font-bold mt-4">
+            ยอดรวมทั้งสิ้น: <span id="pdfTotal" class="text-xl"></span> บาท
+        </div>
+        <div class="text-center mt-8 border-t border-dashed border-gray-300 pt-4 text-xs text-gray-400">
+            ** ขอบคุณที่ใช้บริการวัยรุ่นทรงเอตัวจริง **
+        </div>
+    </div>
+
+    <script>
+        // ใส่ URL ของ Web App Google Apps Script ที่นี่หลังจาก Deploy
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwFfnx4fiaZ3wDcI7kBFLzqjJMN69wnEMZLUmRdu7gVLGN0Eywp15CzpsZacvTDUae8/exec";
+
+        const menuData = [
+            { id: 1, name: "WAVE 100 แต่งเต็ม", price: 1200000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLJGWJtdC3vBaYkie2VVvLXA1ISkxPG7gLVQ&s" },
+            { id: 2, name: "WAVE 110i แต่งเต็ม", price: 1500000, img: "https://motorcycmagazine.grandprix.co.th/wp-content/uploads/2022/02/3-1-390x220.jpg" },
+            { id: 3, name: "WAVE 125i แต่งเต็ม", price: 1800000, img: "https://www.khaosod.co.th/wpapp/uploads/2023/05/27-%E0%B9%80%E0%B8%9C%E0%B8%B21.jpg" },
+            { id: 4, name: "พ่อน้องออนิวV1", price: 0, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSCfLbu_NmIZFQp-5lqhKwBnb54iJ__jdGXZA&s", isFree: true },
+            { id: 5, name: "พ่อน้องออนิวV2", price: 0, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTU0qSaF3L-nfjlEPUYV0EWMLG54jjB1Wl0lg&s", isFree: true }
+        ];
+
+        let cart = {};
+
+        // Render Menus
+        const menuContainer = document.getElementById('menu-container');
+        menuData.forEach(item => {
+            const priceText = item.isFree ? "ราคา: ติดต่อกัปตัน (0 บาท)" : `ราคา: ${item.price.toLocaleString()} บาท`;
+            const div = document.createElement('div');
+            div.className = "flex items-center bg-gray-900 p-4 rounded-xl border border-gray-800 gold-glow";
+            div.innerHTML = `
+                <img src="${item.img}" class="w-20 h-20 object-cover rounded-lg mr-4 border border-gray-700 bg-gray-800" alt="${item.name}">
+                <div class="flex-1">
+                    <h3 class="font-semibold text-sm md:text-base text-white">${item.name}</h3>
+                    <p class="text-xs text-orange-400 mt-1">${priceText}</p>
+                    <div class="flex items-center mt-2">
+                        <button onclick="updateQty(${item.id}, -1)" class="bg-gray-800 text-white w-8 h-8 rounded-l flex items-center justify-center font-bold border border-gray-700 hover:bg-gray-700">-</button>
+                        <span id="qty-${item.id}" class="bg-gray-800 text-white w-10 h-8 flex items-center justify-center border-t border-b border-gray-700 text-sm">0</span>
+                        <button onclick="updateQty(${item.id}, 1)" class="bg-gray-800 text-white w-8 h-8 rounded-r flex items-center justify-center font-bold border border-gray-700 hover:bg-gray-700">+</button>
+                    </div>
+                </div>
+            `;
+            menuContainer.appendChild(div);
+        });
+
+        function updateQty(id, change) {
+            if (!cart[id]) cart[id] = 0;
+            cart[id] += change;
+            if (cart[id] < 0) cart[id] = 0;
+            document.getElementById(`qty-${id}`).innerText = cart[id];
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            let total = 0;
+            menuData.forEach(item => {
+                const qty = cart[item.id] || 0;
+                total += qty * item.price;
+            });
+            document.getElementById('totalPriceDisplay').innerText = total.toLocaleString() + " บาท";
+            return total;
+        }
+
+        function submitOrder() {
+            const name = document.getElementById('custName').value.trim();
+            const table = document.getElementById('tableNo').value;
+            
+            if (!name || !table) {
+                alert("❌ กรุณากรอกชื่อลูกค้าและเลือกโต๊ะก่อนสั่งซื้อครับพี่!");
+                return;
+            }
+
+            const orderItems = menuData.filter(item => cart[item.id] > 0).map(item => ({
+                name: item.name,
+                qty: cart[item.id],
+                price: item.price,
+                subtotal: cart[item.id] * item.price
+            }));
+
+            if (orderItems.length === 0) {
+                alert("❌ กรุณาเลือกเมนูอย่างน้อย 1 รายการครับ!");
+                return;
+            }
+
+            const payload = {
+                customerName: name,
+                tableNo: table,
+                items: orderItems,
+                totalPrice: calculateTotal()
+            };
+
+            alert("⏳ กำลังส่งออเดอร์ไปยังระบบหลังบ้าน...");
+
+            // ส่งข้อมูลไปยัง Google Sheets
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            }).then(() => {
+                alert("✅ สั่งอาหารสำเร็จ! บันทึกข้อมูลลง Google Sheet เรียบร้อย");
+                // เปิดให้กดโหลด PDF ได้
+                const pdfBtn = document.getElementById('pdfBtn');
+                pdfBtn.disabled = false;
+                pdfBtn.className = "luxury-gradient text-white font-bold py-3 px-4 rounded-xl shadow-lg w-full";
+            }).catch(err => {
+                alert("❌ เกิดข้อผิดพลาดในการส่งข้อมูล: " + err);
+            });
+        }
+
+        function generatePDF() {
+            const name = document.getElementById('custName').value;
+            const table = document.getElementById('tableNo').value;
+            
+            document.getElementById('pdfCustName').innerText = name;
+            document.getElementById('pdfTableNo').innerText = table;
+            document.getElementById('pdfDate').innerText = new Date().toLocaleString('th-TH');
+            
+            const tbody = document.getElementById('receipt-items');
+            tbody.innerHTML = "";
+            
+            menuData.forEach(item => {
+                const qty = cart[item.id] || 0;
+                if (qty > 0) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="py-1">${item.name}</td>
+                        <td class="text-center py-1">${qty}</td>
+                        <td class="text-right py-1">${(qty * item.price).toLocaleString()}</td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            });
+            
+            document.getElementById('pdfTotal').innerText = calculateTotal().toLocaleString();
+            
+            const element = document.getElementById('receipt-template');
+            element.classList.remove('hidden');
+            
+            const opt = {
+                margin:       0.5,
+                filename:     `Receipt_Table_${table}_${name}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            
+            html2pdf().from(element).save().then(() => {
+                element.classList.add('hidden');
+            });
+        }
+    </script>
+</body>
+</html>
